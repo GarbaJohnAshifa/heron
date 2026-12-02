@@ -53,3 +53,10 @@ def test_parser_survives_broken_input(raw: str) -> None:
     email = parse_eml(raw, "broken.eml")
     assert email.from_domain is None
     assert email.reply_to_domain is None
+
+
+def test_parser_keeps_the_subject_and_the_plain_text_body() -> None:
+    email = load("password-reset-urgent.eml")
+    assert email.subject == "Action required: password expires today - verify now"
+    assert email.body.startswith("Your corporate password expires TODAY.")
+    assert "form placeholder" not in email.body  # the HTML attachment is not the body

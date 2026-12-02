@@ -2,6 +2,7 @@
 
 import re
 from email import message_from_string, policy
+from email.message import Message
 from email.utils import parseaddr
 
 from heron.models import ParsedEmail
@@ -15,6 +16,17 @@ def _domain(header_value: str) -> str | None:
     if "@" not in address:
         return None
     return address.rsplit("@", 1)[1].lower()
+
+
+def _body(msg: Message) -> str:
+    """The first plain-text part (else the first HTML part), decoded to a string."""
+    parts = [p for p in msg.walk() if p.get_content_maintype() == "text"]
+    parts.sort(key=lambda p: p.get_content_subtype() != "plain")  # plain parts first
+    for part in parts:
+        payload = part.get_payload(decode=True)
+        if isinstance(payload, bytes):
+            return payload.decode(part.get_content_charset() or "utf-8", errors="replace")
+    return ""
 
 
 def parse_eml(raw: str, email_id: str) -> ParsedEmail:
@@ -42,4 +54,6 @@ def parse_eml(raw: str, email_id: str) -> ParsedEmail:
         auth_results=str(msg.get("Authentication-Results", "")).lower(),
         text=raw.lower(),
         links=tuple(_URL_RE.findall(raw)),
+        subject=str(msg.get("Subject", "")),
+        body=_body(msg),
     )

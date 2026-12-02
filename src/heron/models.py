@@ -15,6 +15,8 @@ class ParsedEmail:
     auth_results: str
     text: str
     links: tuple[str, ...]
+    subject: str = ""  # for the LLM prompt (Module 8); the checks read text
+    body: str = ""  # the plain-text part, in its original case
 
 
 @dataclass(frozen=True)

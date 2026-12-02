@@ -12,10 +12,11 @@ heron = "heron.cli:main"
 
 [project.optional-dependencies]  # extras, for users of the package
 api = ["fastapi", "uvicorn"]
+ai = ["google-genai", "httpx", "pydantic"]
 
 [dependency-groups]  # developer tools: never published; `uv sync` installs them
 dev = [
-  "fastapi", "uvicorn", "httpx",
+  "fastapi", "uvicorn", "httpx", "google-genai",
   "ruff", "mypy", "pre-commit", "sphinx", "sphinx-rtd-theme",
   "pytest", "pytest-cov", "diff-cover", "hypothesis",
 ]
@@ -43,8 +44,11 @@ files = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q -m 'not live'"  # `pytest -m live` runs the live tests
 filterwarnings = ["ignore:Using `httpx` with `starlette.testclient` is deprecated"]
+markers = [
+  "live: calls the real Gemini API with your key (`uv run pytest -m live`)",
+]
 
 [tool.coverage.run]
 source = ["heron"]
